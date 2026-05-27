@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{REPORT_TITLE}}</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --paper: #ffffff;
+      --ink: #1f2933;
+      --muted: #5f6b7a;
+      --line: #d8dee6;
+      --accent: #2454a6;
+      --accent-soft: #e8eefb;
+      --ok: #1f7a4d;
+      --warn: #9a5b00;
+      --risk: #a63838;
+      --neutral: #52606d;
+      --code: #f0f3f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    header {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .meta-item {
+      border: 1px solid var(--line);
+      background: #fbfcfe;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .meta-value {
+      font-weight: 650;
+    }
+
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin: 18px 0;
+    }
+
+    .summary-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .summary-list li {
+      margin: 8px 0;
+    }
+
+    .keyword-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .keyword-group {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      background: #fbfcfe;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag,
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .score {
+      background: var(--accent-soft);
+      border-color: #bfd0f4;
+      color: var(--accent);
+    }
+
+    .basis {
+      background: #eef8f2;
+      border-color: #b9dec9;
+      color: var(--ok);
+    }
+
+    .evidence {
+      background: #f2f4f7;
+      border-color: #cfd6df;
+      color: var(--neutral);
+    }
+
+    .preprint {
+      background: #fff4e5;
+      border-color: #f0c36a;
+      color: var(--warn);
+    }
+
+    .warning {
+      background: #fff1f1;
+      border-color: #e2a6a6;
+      color: var(--risk);
+    }
+
+    .mismatch,
+    .not-verified {
+      background: #fff1f1;
+      border-color: #e2a6a6;
+      color: var(--risk);
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .workflow-step {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      background: #fbfcfe;
+    }
+
+    .workflow-count {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f2f5f9;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #fbfcfe;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    .table-wrap table th:first-child,
+    .table-wrap table td:first-child {
+      padding-left: 12px;
+    }
+
+    .paper-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      margin: 14px 0;
+      background: #fbfcfe;
+    }
+
+    .paper-title {
+      font-size: 17px;
+      font-weight: 750;
+      margin-bottom: 6px;
+    }
+
+    .paper-meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .card-field {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .field-label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .log-block,
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 13px;
+    }
+
+    .notice {
+      border-left: 4px solid var(--warn);
+      background: #fff8ed;
+      padding: 10px 12px;
+      margin: 12px 0;
+      color: #5f3b00;
+    }
+
+    @media (max-width: 720px) {
+      main {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      header,
+      section {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>{{REPORT_TITLE}}</h1>
+      <p class="subtitle">{{USER_QUESTION}}</p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Review 深度</span>
+          <span class="meta-value">{{REVIEW_DEPTH}}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">检索日期</span>
+          <span class="meta-value">{{SEARCH_DATE}}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">检索数据库</span>
+          <span class="meta-value">{{DATABASES}}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">纳入文献</span>
+          <span class="meta-value">{{INCLUDED_COUNT}}</span>
+        </div>
+      </div>
+    </header>
+
+    <section id="executive-summary">
+      <h2>核心结论</h2>
+      <ol class="summary-list">
+        {{EXECUTIVE_SUMMARY_ITEMS}}
+      </ol>
+    </section>
+
+    <section id="search-strategy">
+      <h2>检索策略</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Query ID</th>
+              <th>数据库</th>
+              <th>检索式</th>
+              <th>检查结果数</th>
+              <th>访问状态</th>
+              <th>数据库-主题适配性</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{SEARCH_STRATEGY_ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="keyword-expansion">
+      <h2>关键词扩展</h2>
+      <div class="keyword-groups">
+        <div class="keyword-group">
+          <h3>核心词</h3>
+          <div class="tags">{{CORE_KEYWORD_TAGS}}</div>
+        </div>
+        <div class="keyword-group">
+          <h3>同义词与缩写</h3>
+          <div class="tags">{{SYNONYM_TAGS}}</div>
+        </div>
+        <div class="keyword-group">
+          <h3>上位词与下位词</h3>
+          <div class="tags">{{EXPANDED_TERM_TAGS}}</div>
+        </div>
+        <div class="keyword-group">
+          <h3>排除词</h3>
+          <div class="tags">{{EXCLUSION_TERM_TAGS}}</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screening-workflow">
+      <h2>筛选流程</h2>
+      <div class="workflow">
+        <div class="workflow-step">检索到<span class="workflow-count">{{SEARCHED_COUNT}}</span></div>
+        <div class="workflow-step">去重后<span class="workflow-count">{{DEDUPLICATED_COUNT}}</span></div>
+        <div class="workflow-step">标题筛选<span class="workflow-count">{{TITLE_SCREENED_COUNT}}</span></div>
+        <div class="workflow-step">摘要筛选<span class="workflow-count">{{ABSTRACT_SCREENED_COUNT}}</span></div>
+        <div class="workflow-step">全文筛选<span class="workflow-count">{{FULL_TEXT_SCREENED_COUNT}}</span></div>
+        <div class="workflow-step">最终纳入<span class="workflow-count">{{INCLUDED_COUNT}}</span></div>
+      </div>
+      <div class="notice">{{SCREENING_LIMITATIONS}}</div>
+    </section>
+
+    <section id="relevance-scoring">
+      <h2>相关性评分表</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Record ID</th>
+              <th>题名</th>
+              <th>年份</th>
+              <th>来源</th>
+              <th>评分</th>
+              <th>筛选阶段</th>
+              <th>纳入决定</th>
+              <th>理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{RELEVANCE_ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="high-relevance-papers">
+      <h2>高相关文献卡片</h2>
+      <article class="paper-card">
+        <div class="paper-title">{{PAPER_TITLE}}</div>
+        <div class="paper-meta">{{PAPER_AUTHORS}} · {{PAPER_YEAR}} · {{JOURNAL_OR_SOURCE}}</div>
+        <div class="tags">
+          <span class="badge score">相关性 {{RELEVANCE_SCORE}}/5</span>
+          <span class="badge basis">{{REVIEW_BASIS}}</span>
+          <span class="badge evidence">{{EVIDENCE_TYPE}}</span>
+          <span class="badge preprint">{{PREPRINT_STATUS}}</span>
+          <span class="badge mismatch">{{DATABASE_FIT_STATUS}}</span>
+          <span class="badge not-verified">{{VERIFICATION_STATUS}}</span>
+        </div>
+        <div class="card-grid">
+          <div class="card-field">
+            <span class="field-label">标识符</span>
+            <p>{{DOI_PMID_URL}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">来源数据库</span>
+            <p>{{SOURCE_DATABASE}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">纳入原因</span>
+            <p>{{WHY_INCLUDED}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">研究问题</span>
+            <p>{{RESEARCH_QUESTION}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">方法</span>
+            <p>{{METHODS}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">主要发现</span>
+            <p>{{MAIN_FINDINGS}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">局限性</span>
+            <p>{{LIMITATIONS}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">与用户问题的关系</span>
+            <p>{{RELATION_TO_USER_QUESTION}}</p>
+          </div>
+          <div class="card-field">
+            <span class="field-label">阅读优先级</span>
+            <p>{{READING_PRIORITY}}</p>
+          </div>
+        </div>
+      </article>
+      {{ADDITIONAL_PAPER_CARDS}}
+    </section>
+
+    <section id="comparison-table">
+      <h2>横向比较表</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>文献</th>
+              <th>研究对象</th>
+              <th>方法 / 模型 / 实验</th>
+              <th>数据类型</th>
+              <th>关键结论</th>
+              <th>证据强度</th>
+              <th>局限性</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{COMPARISON_ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="evidence-map">
+      <h2>证据图谱</h2>
+      {{EVIDENCE_MAP}}
+    </section>
+
+    <section id="consensus-disagreement">
+      <h2>共识与分歧</h2>
+      {{CONSENSUS_AND_DISAGREEMENT}}
+    </section>
+
+    <section id="gaps-next-searches">
+      <h2>证据缺口与下一轮检索</h2>
+      {{GAPS_AND_NEXT_SEARCHES}}
+    </section>
+
+    <section id="recommended-reading-order">
+      <h2>推荐阅读顺序</h2>
+      <ol class="summary-list">
+        {{READING_ORDER_ITEMS}}
+      </ol>
+    </section>
+
+    <section id="bibliography">
+      <h2>参考文献 / DOI 列表</h2>
+      <div class="log-block">{{BIBLIOGRAPHY_OR_DOI_LIST}}</div>
+    </section>
+
+    <section id="search-log">
+      <h2>检索日志</h2>
+      <div class="log-block">{{SEARCH_LOG}}</div>
+    </section>
+  </main>
+</body>
+</html>
